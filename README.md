@@ -1,8 +1,8 @@
 # 辰远自托管 2.0
 
-一台 Linux 服务器，两台使用 RustDesk 的设备。用浏览器生成安装命令，再将同一份服务器配置导入电脑和手机。无需辰远账号、域名、Docker 或独立管理后台。
+一台 Linux 服务器，两台装有辰远自托管的设备。用浏览器生成安装命令，再将同一份服务器配置导入电脑和手机。无需辰远账号、域名、Docker 或独立管理后台。
 
-[查看 79 秒视频](media/setup.mp4) · [配置客户端](client/README.md) · [安全与维护](SECURITY.md) · [开源许可](LICENSE)
+[在线部署](https://gptyc.chenr.cn/self-host) · [自托管客户端下载](https://github.com/chenrongjiemj/chrowen-self-host/releases/tag/clients-2.0.0) · [查看 79 秒视频](media/setup.mp4) · [配置客户端](client/README.md) · [安全与维护](SECURITY.md) · [开源许可](LICENSE)
 
 ![辰远自托管安装教程封面](media/poster.webp)
 
@@ -12,11 +12,11 @@
 
 1. 准备全新、使用 systemd 的 Ubuntu 22.04 / 24.04 或 Debian 12（x64、ARM64），使用 root 或有 sudo 权限的用户。准备 SSH 交互终端。
 2. 按下表检查云安全组和主机防火墙。填写两端都能访问的服务器 IPv4，复制整段命令，在服务器终端粘贴并回车。确认提示中的端口和路径正确，输入大写 YES。
-3. 复制输出末尾以 CHROWEN2| 开头的整行，在「配置客户端」粘贴。核对地址，点击「复制客户端配置」。不要粘贴服务器私钥。
-4. 两端分别使用 [RustDesk 开源客户端](https://github.com/rustdesk/rustdesk/releases/tag/1.5.3)，在「设置 → 网络 → ID/中继服务器」里导入并保存。手机也可用 RustDesk 设置页的扫码功能。已有配置请先导出备份。
+3. 复制输出末尾以 CHROWEN2| 开头的整行。不要粘贴服务器私钥。
+4. 在两端打开辰远自托管，粘贴整行配置，核对地址和公钥，点「保存并继续」。Android 也可扫描向导「配置客户端」生成的二维码。其他平台请参阅[兼容客户端](client/README.md)。
 5. 两端就绪后输入对方的设备 ID。由对方确认，或输入设备访问密码。测试完毕后断开连接。建议再从另一个网络连接一次，检查公网规则。
 
-本套件提供安装器、配置工具和教程。RustDesk Server OSS 1.1.16 负责注册、直连协商与中继，独立于辰远账号版。不会同步账号设备列表、历史记录或管理后台。账号版安装包不会因填入服务器 IP 自动变更连接地址。
+部署套件包含安装器、配置工具和教程。Windows x64 便携版和 Android ARM64 控制端使用独立的安装包，构建步骤见[客户端源码](https://github.com/chenrongjiemj/chrowen-self-host/tree/clients-2.0.0/native)。RustDesk Server OSS 1.1.16 负责注册、直连协商与中继，独立于辰远账号版。不会同步账号设备列表、历史记录或管理后台。账号版安装包不会因填入服务器 IP 自动变更连接地址。
 
 ## 入站规则
 

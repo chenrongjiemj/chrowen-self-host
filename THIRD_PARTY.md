@@ -1,6 +1,6 @@
 # 第三方组件
 
-远程服务端与客户端按需从上游获取，未内嵌于发行包。
+部署套件单独分发。安装器按需下载 RustDesk Server OSS。辰远自托管客户端基于 RustDesk OSS 1.5.3 修改，保留 AGPL-3.0 许可。修改包含品牌、服务器选择及配置、平台构建与账号入口调整。[可获取客户端源码与构建说明](https://github.com/chenrongjiemj/chrowen-self-host/tree/clients-2.0.0/native)。
 
 - [RustDesk Server OSS 1.1.16](https://github.com/rustdesk/rustdesk-server/tree/1.1.16) · AGPL-3.0
 - [RustDesk 客户端 1.5.3](https://github.com/rustdesk/rustdesk/tree/1.5.3) · AGPL-3.0

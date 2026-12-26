@@ -3,13 +3,14 @@ import {computed,ref,watch,nextTick,onUnmounted} from 'vue';
 import {ArrowRight,ArrowUpRight,Check,Copy,Download,FileCode2,Globe2,LockKeyhole,MonitorSmartphone,Play,Server,ShieldCheck,Terminal,X} from 'lucide-vue-next';
 import {QrcodeSvg} from 'qrcode.vue';
 import {parseProfile,isServerIp,prepareWindowsCopy,windowsClient} from '../client/profile.js';
+import NativeClients from './NativeClients.vue';
 import {createCommand} from './command.js';
 
 defineOptions({inheritAttrs:false});
-declare const __SETUP_DATA__:{script:string;sha:string;media:string;standalone:boolean;archive:string;video:boolean};
+declare const __SETUP_DATA__:{script:string;sha:string;media:string;standalone:boolean;archive:string;video:boolean;clients:{os:'windows'|'android';url:string;sha256:string;size:number}[]};
 const data=__SETUP_DATA__;
 const scriptUrl=data.standalone?'./install.sh':data.media+'install.sh';
-const step=ref(0),ip=ref(''),line=ref(''),copied=ref(''),inline=ref(false),error=ref('');
+const step=ref(new URLSearchParams(location.search).get('step')==='client'?1:0),ip=ref(''),line=ref(''),copied=ref(''),inline=ref(false),error=ref('');
 const modal=ref<HTMLDialogElement>(),mode=ref(''),manual=ref(''),video=ref<HTMLVideoElement>(),saving=ref(false);
 const allowUfw=ref(false);
 const canToggle=location.protocol==='https:';
@@ -69,11 +70,12 @@ async function saveExe(e:Event){
    <div>
     <div class="kicker"><Server :size="15"/> 辰远自托管 <span>2.0</span></div>
     <h1>搭建自己的远程服务器</h1>
-    <p>用一台 Linux 服务器，连接你的电脑和手机。两端使用 RustDesk 开源客户端，无需辰远账号。</p>
+    <p>用一台 Linux 服务器，连接你的电脑和手机。两端使用辰远自托管，导入同一份配置即可连接。</p>
    </div>
-   <div v-if="data.archive" class="package"><a class="action outline" :href="data.archive" download><Download :size="16"/>下载开源套件</a><a :href="data.archive+'.sha256'" class="checksum" download>SHA-256 校验文件</a></div>
+   <div v-if="data.archive" class="package"><a class="action outline" :href="data.archive" download><Download :size="16"/>下载离线部署套件</a><a :href="data.archive+'.sha256'" class="checksum" download>SHA-256 校验文件</a></div>
   </header>
-  <div class="columns">
+  <div class="columns" :class="{configuring:step===1}">
+   <NativeClients v-if="data.clients.length" :packages="data.clients"/>
    <section class="box flow">
     <div class="steps">
      <button v-for="(name,i) in ['安装服务端','配置客户端']" :id="i?'next-client':'next-server'" :key="name" :aria-current="step===i?'step':undefined" @click="go(i)"><b>{{i+1}}</b>{{name}}</button>
@@ -93,7 +95,7 @@ async function saveExe(e:Event){
      <button id="copy-command" class="action primary" :disabled="!command" @click="copy(command,'command')"><Check v-if="copied==='command'" :size="18"/><Copy v-else :size="17"/>{{copied==='command'?'已复制，去服务器终端粘贴':'复制安装命令'}}</button>
      <ol>
       <li>用 SSH 登录服务器，粘贴整段命令并回车。核对端口和安装内容，输入 <code>YES</code> 确认。</li>
-      <li>安装成功后，复制以 <code>CHROWEN2|</code> 开头的完整一行，用它配置两台设备。</li>
+      <li>安装成功后，复制以 <code>CHROWEN2|</code> 开头的整行配置，粘贴到两端的辰远自托管，或进入下一步生成手机配置码。</li>
      </ol>
      <button class="link" @click="go(1)">已安装，配置客户端 <ArrowRight :size="16"/></button>
     </div>
@@ -110,18 +112,26 @@ async function saveExe(e:Event){
      <details v-else><summary>找不到配置行？</summary><p>在同一台服务器运行以下命令查看服务状态和公钥。</p><pre>{{check}}</pre></details>
      <h2><MonitorSmartphone :size="19"/>连接第一台设备</h2>
      <ol>
+      <li>打开辰远自托管，直接粘贴终端里的整行配置，也可以使用上方的「复制客户端配置」。Android 可点「扫码导入」扫描上方二维码。</li>
+      <li>核对 IP 和公钥后，点「保存并继续」。这只会设置服务器，远控仍需对方授权。</li>
+      <li>两端就绪后，输入对方设备 ID 发起连接。请对方在电脑上确认，或输入对方提供的设备访问密码。</li>
+     </ol>
+     <details><summary>使用其他兼容客户端</summary>
+     <ol>
       <li>两端都安装 <a class="link" href="https://github.com/rustdesk/rustdesk/releases/latest" target="_blank" rel="noopener noreferrer">RustDesk 开源客户端 <ArrowUpRight :size="14"/></a>。辰远账号版使用独立服务。已有 RustDesk 配置请先导出备份，切换服务器可能退出旧账号。</li>
       <li>电脑打开「设置 → 网络 → ID/中继服务器」，从剪贴板导入并保存。手机可在「设置 → ID/中继服务器」导入，或用应用内扫码功能。</li>
       <li>等两端显示就绪，输入对方设备 ID，发起连接。由对方同意，或输入对方提供的设备访问密码。</li>
      </ol>
-     <details v-if="profile"><summary>Windows x64 免填配置</summary>
+     <details v-if="profile"><summary>RustDesk Windows x64 免填配置</summary>
       <p>下载 <a class="link" :href="windowsClient.url" rel="external noreferrer">官方 {{windowsClient.version}} EXE</a> 后在这里选中它。浏览器会在本地核对 SHA-256，再另存一份带服务器配置文件名的原版客户端。请保留完整文件名，退出已运行的客户端后再打开。</p>
       <input type="file" accept=".exe" aria-label="选择原版 EXE" :disabled="saving" @change="saveExe"/>
       <p v-if="error" role="alert" class="bad">{{error}}</p>
      </details>
+     </details>
     </div>
    </section>
    <aside>
+
     <button v-if="data.video" class="watch" @click="show('video')"><span><Play :size="19" fill="currentColor"/></span><strong>跟着视频搭建<small>从准备服务器到首次连接</small></strong>
      <svg viewBox="0 0 112 90" width="112" fill="none" aria-hidden="true"><g transform="rotate(-12 56 45)" stroke="#fff"><rect x="10" y="11" width="82" height="55" rx="7" opacity=".45"/><path d="M10 24H92M17 18h3m3 0h3m3 0h3"/><rect x="30" y="33" width="74" height="47" rx="6" fill="#506be7"/><path d="m40 47 6 5-6 5m12 0h13" stroke-width="2.4"/><circle cx="92" cy="69" r="3" fill="#abf7cd" stroke="none"/></g></svg>
     </button>
@@ -151,11 +161,11 @@ sudo ufw allow 21116/udp</pre>
     <div class="privacy"><LockKeyhole :size="15"/> IP 和配置仅在当前页面处理，不会提交给辰远。</div>
    </aside>
   </div>
-  <div class="credits"><FileCode2 :size="16"/> AGPL-3.0 · 辰远自托管 2.0.0 <a href="https://github.com/rustdesk/rustdesk-server" rel="noopener noreferrer" target="_blank">基于 RustDesk Server OSS <ArrowUpRight :size="13"/></a></div>
+  <div class="credits"><FileCode2 :size="16"/> AGPL-3.0 · 辰远自托管 2.0.0 <a href="https://github.com/chenrongjiemj/chrowen-self-host" rel="noopener noreferrer" target="_blank">查看开源项目 <ArrowUpRight :size="13"/></a> <a href="https://github.com/rustdesk/rustdesk-server" rel="noopener noreferrer" target="_blank">基于 RustDesk Server OSS <ArrowUpRight :size="13"/></a></div>
  </div>
  <dialog ref="modal" :class="{cinema:mode==='video'}" @click.self="modal?.close()" @close="video?.pause();mode=''">
   <div class="sheet">
-   <div class="top"><h2>{{({script:'安装脚本',qr:'使用 RustDesk 扫码导入',copy:'全选并手动复制',video:'自托管安装教程'} as Record<string,string>)[mode]}}</h2><button aria-label="关闭" @click="modal?.close()"><X :size="20"/></button></div>
+   <div class="top"><h2>{{({script:'安装脚本',qr:'用辰远自托管扫码导入',copy:'全选并手动复制',video:'自托管安装教程'} as Record<string,string>)[mode]}}</h2><button aria-label="关闭" @click="modal?.close()"><X :size="20"/></button></div>
    <template v-if="mode==='script'"><a class="link" :href="scriptUrl" download>保存 install.sh <Download :size="16"/></a><p>SHA-256 <code>{{data.sha}}</code></p><pre>{{data.script}}</pre></template>
    <textarea v-if="mode==='copy'" id="manual-copy" :value="manual" readonly rows="9"></textarea>
    <QrcodeSvg v-if="mode==='qr'&&profile" class="zoom" :value="profile.qrText" :size="340" :margin="4" level="M"/>

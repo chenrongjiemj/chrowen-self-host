@@ -1,6 +1,12 @@
-# 用 RustDesk 接入辰远自托管 2.0
+# 辰远自托管 2.0 客户端
 
-在两台设备上使用同一台自托管服务器。电脑和手机均使用 [RustDesk 官方客户端](https://github.com/rustdesk/rustdesk/releases/tag/1.5.3)。辰远账号版的登录和设备授权保持独立。
+在 [客户端发布页](https://github.com/chenrongjiemj/chrowen-self-host/releases/tag/clients-2.0.0) 下载安装包。Windows x64 解压整个文件夹并打开 ChrowenSelfHost.exe。Android ARM64 安装 APK，仅作为控制端。两端均在首页粘贴服务器输出的配置行，核对服务器 IP、公钥并保存。手机还可以在「扫码导入」里扫描部署向导生成的二维码。切换前结束当前会话，使用服务器按钮导入另一份配置。
+
+设备 ID 用于寻址。请在目标电脑上同意本次连接或输入它的访问密码。
+
+## 其他系统或已有 RustDesk 客户端
+
+在两台设备上使用同一台自托管服务器。也可使用 [RustDesk 官方客户端](https://github.com/rustdesk/rustdesk/releases/tag/1.5.3)。辰远账号版的登录和设备授权保持独立。
 
 1. 复制服务器安装完成时输出的整行 `CHROWEN2|IPv4|公钥`，粘贴到部署向导。只使用自己信任的服务器，核对 IP 与终端输出的公钥。向导用的是 `id_ed25519.pub`，请保管好服务器上的私钥。
 2. 如已有 RustDesk 配置，先在「ID/中继服务器」对话框右上角选择「导出服务器配置」并另存。导入会写入网络设置，切换服务器时原账号可能退出。

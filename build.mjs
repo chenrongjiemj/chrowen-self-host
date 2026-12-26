@@ -28,10 +28,10 @@ const sources=[
   'README.md','LICENSE','THIRD_PARTY.md','SECURITY.md','.gitignore','.gitattributes',
   'package.json','package-lock.json','tsconfig.json','assets.mjs','build.mjs','install.sh',
   'client/profile.js','client/profile.d.ts','client/profile.test.mjs','client/README.md',
-  'site/index.html','site/mark.svg','site/start.ts','site/Setup.vue','site/setup.css',
+  'site/index.html','site/mark.svg','site/start.ts','site/Setup.vue','site/NativeClients.vue','native/packages.json','site/setup.css',
   'site/command.js','site/command.d.ts','site/base.css','site/tokens.css',
   'tests/installer.test.mjs','tests/command.test.mjs',
-  'video/dub.py','video/build.mjs','video/render.mjs','video/scenes.json',
+  'video/desktop-ready.png','video/mobile-ready.png','video/dub.py','video/build.mjs','video/render.mjs','video/scenes.json',
   'media/setup.mp4','media/setup.vtt','media/poster.webp','.github/workflows/check.yml'
 ];
 if(existsSync(resolve(root,'video/README.md')))sources.push('video/README.md');
@@ -40,8 +40,8 @@ function include(base,name){
   const path=resolve(base,name);
   if(!lstatSync(path).isFile())throw new Error('Not a regular file: '+name);
   const bytes=readFileSync(path);
-  files[name]=[/\.(mp4|webp)$/.test(name)?bytes:Buffer.from(bytes.toString('utf8').replaceAll('\r\n','\n')),
-    {mtime:new Date(2026,0,1),level:/\.(mp4|webp)$/.test(name)?0:6}];
+  files[name]=[/\.(mp4|webp|png)$/.test(name)?bytes:Buffer.from(bytes.toString('utf8').replaceAll('\r\n','\n')),
+    {mtime:new Date(2026,0,1),level:/\.(mp4|webp|png)$/.test(name)?0:6}];
 }
 for(const name of sources)include(root,name);
 if(!readFileSync(resolve(target,'install.sh')).equals(files['install.sh'][0])){

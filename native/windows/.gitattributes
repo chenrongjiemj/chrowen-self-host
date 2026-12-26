@@ -1,0 +1,5 @@
+bridge/*.rs text eol=lf
+bridge/*.dart text eol=lf
+*.ico binary
+*.svg text eol=lf
+*.txt text eol=lf

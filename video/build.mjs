@@ -75,6 +75,10 @@ async function capture(browser) {
   await page.locator('#copy-profile').click()
   if(!await page.evaluate(c=>window.copied&&window.copied!==c,command)) throw new Error('Profile copy check failed')
   await snap('exportDone','#copy-profile','label[for=server-profile]','.client')
+  for(const platform of ['desktop','mobile']){
+    const bytes=readFileSync(resolve(src,platform+'-ready.png'))
+    shots[platform]={src:'data:image/png;base64,'+bytes.toString('base64')}
+  }
   await context.close()
   return {shots,scenes,command,line}
 }

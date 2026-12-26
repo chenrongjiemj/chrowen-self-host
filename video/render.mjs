@@ -175,7 +175,6 @@ export async function createStage({ shots, scenes, command, line }) {
   function instructions(name,t) {
     const data={
       prepare:[['系统版本','Ubuntu 22.04 / 24.04 或 Debian 12'],['服务器','公网 IPv4 和 root 或 sudo 权限'],['安装前','阻止公网访问 TCP 21118、21119']],
-      clients:[['电脑','设置 → 网络 → ID/中继服务器'],['手机','设置 → ID/中继服务器'],['两端都要做','导入服务器配置，核对后点确定']],
       connect:[['01','确认两端状态都为“就绪”'],['02','在控制端输入对方的设备 ID'],['03','点“连接”，等待对方授权']],
       permission:[['有人在场','被控端核对连接者，再选择接受'],['密码访问','使用被控端提供的设备访问密码'],['结束协助','任一端均可主动断开连接']],
     }[name]
@@ -205,7 +204,7 @@ export async function createStage({ shots, scenes, command, line }) {
     result: [3,'复制配置行','复制蓝色','选中的整行','这行包含服务器 IP 和公钥。','请勿复制或分享私钥。'],
     profile: [3,'回到网页','粘贴整行','转换配置','进入“配置客户端”，','粘贴终端里的完整配置行。'],
     export: [3,'复制客户端配置','复制转换后','的新配置','请使用自己生成的配置。','两台设备需要导入同一份。'],
-    clients: [3,'使用 RustDesk OSS','两端分别','导入配置','电脑可先解锁，再从右上角导入。','手机也可在“设置”页面扫码。'],
+    clients: [3,'使用辰远自托管','两端分别','导入配置','可以直接粘贴服务器输出的整行。','手机也可扫描向导中的配置码。'],
     connect: [4,'开始连接','输入对方的','设备 ID','连接时使用设备 ID。','服务器 IP 仅用于前面的配置。'],
     permission: [4,'由被控端授权','核对身份','再允许访问','只与信任的人建立连接。','不要分享你的账号登录密码。']
   }
@@ -246,7 +245,25 @@ export async function createStage({ shots, scenes, command, line }) {
     g.restore()
     g.save();g.globalAlpha=ease(t/.34);g.translate(0,12*(1-f))
     if(id==='title'){ panel(590,176,903,521);topology(t) }
-    else if(['prepare','clients','connect','permission'].includes(id)) instructions(id,t)
+    else if(id==='clients'){
+      // Actual Flutter widget captures with the same documentation profile.
+      const android=ease((t-3.75)/.45)
+      const views=[
+        [shots.desktop,476,56,1008,1128,610,159,504,564,'Windows',1-android],
+        [shots.mobile,28,305,724,1078,1144,171,362,539,'Android',android]
+      ]
+      for(const [shot,sx,sy,sw,sh,x,y,w,h,label,selected] of views){
+        text(label,x+w/2,136,21,selected>.5?blue:muted,650,'center')
+        panel(x,y,w,h,23)
+        g.drawImage(shot.image,sx,sy,sw,sh,x,y,w,h)
+        if(selected>0){
+          g.save();g.globalAlpha=selected
+          rect(x-3,y-3,w+6,h+6,26,null,blue,3)
+          g.restore()
+        }
+      }
+    }
+    else if(['prepare','connect','permission'].includes(id)) instructions(id,t)
     else if(['address','copy','guide','profile','export'].includes(id)) shotCard(id,t)
     else if(['shell','approve','result'].includes(id)) terminal(id,t)
     else ports(id,t)

@@ -1,0 +1,20 @@
+[
+  {
+    "os": "windows",
+    "name": "ChrowenSelfHost-Windows-2.0.0-x64-Setup.exe",
+    "size": 22226320,
+    "sha256": "ec89f1c8713e534d88bec59681a5f0c42191d12eaa064bcb71c365fe7eac8e6c"
+  },
+  {
+    "os": "windows",
+    "name": "ChrowenSelfHost-Windows-2.0.0-x64.zip",
+    "size": 32862488,
+    "sha256": "0fd303e5f72acb192ca56272dbf4f7ebf5a2ade9c10173c571615b90cfb94635"
+  },
+  {
+    "os": "android",
+    "name": "Chrowen-SelfHost-2.0.0-android-arm64.apk",
+    "size": 65495260,
+    "sha256": "6c4b51832d977dc9a424c56f0eb58ce3a30c0cdd5f1e6069f8638bbfba8ce931"
+  }
+]

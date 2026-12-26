@@ -7,6 +7,14 @@ __pycache__/
 *.log
 *.pem
 *.key
+*.jks
+*.keystore
+*.apk
+*.aab
+*.exe
+*.pfx
+*.p12
+*.properties
 
 .local/
 /setup.js

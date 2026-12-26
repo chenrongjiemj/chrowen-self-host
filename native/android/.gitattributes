@@ -1,0 +1,4 @@
+# SHA-256 of FRB generation is checked byte-for-byte on Windows as well.
+bridge/*.dart text eol=lf
+*.sh text eol=lf
+*.lock text eol=lf

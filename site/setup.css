@@ -90,3 +90,13 @@ video{width:100%;max-height:68vh;border-radius:9px;display:block;background:#121
 @media(max-width:950px){.setup{padding:32px 22px}.pane,.side{padding:21px}.columns{gap:16px}.client{flex-wrap:wrap}.client div{flex-basis:185px}.watch>svg{right:-16px}}
 @media(max-width:810px){.columns,header{display:grid;grid-template-columns:minmax(0,1fr)}.package{display:flex;gap:12px;align-items:center}.outline{justify-self:start}aside{min-width:0}.watch>svg{right:16px}.credits a{margin-left:0}.watch{min-height:94px}.setup{padding:27px 16px}header{gap:13px;margin-bottom:18px}.pane,.side{padding:19px}.client{justify-content:center}.steps button{font-size:14px}.terminal{padding:12px}.terminal code{font-size:13px}.terminal button{font-size:12px}.credits{font-size:12px}.address input{font-size:16px}}
 @media(max-width:390px){.package{flex-wrap:wrap;min-width:0}.watch>svg{opacity:.44;right:-24px}.side,.pane{padding:14px}.terminal div{gap:4px}.terminal div>svg{display:none}.port{gap:6px}.port code{font-size:13px}.setup{padding-inline:12px}}
+
+.columns{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(334px,1fr);grid-template-rows:auto 1fr;align-items:start;row-gap:16px}
+.flow{grid-column:1;grid-row:1 / span 2}
+.native-clients,aside{grid-column:2}
+@media(max-width:810px){
+ .columns{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+ .flow,.native-clients,aside{grid-column:auto;grid-row:auto}
+ .columns:not(.configuring) .flow{order:-1}
+ .configuring .native-clients{order:-1}
+}
