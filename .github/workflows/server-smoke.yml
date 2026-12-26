@@ -1,0 +1,47 @@
+name: Verify Linux service installation
+on:
+  push:
+    branches: [main]
+    paths: [install.sh, .github/workflows/server-smoke.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install on disposable runner with loopback-only networking
+        env:
+          RUNNER_KIND: ${{ runner.environment }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_KIND" = github-hosted
+          test ! -e /opt/chrowen-self-host
+          curl -fsSL --proto '=https' --proto-redir '=https' --max-time 90 --retry 2 \
+            https://github.com/rustdesk/rustdesk-server/releases/download/1.1.16/rustdesk-server-linux-amd64.zip \
+            -o server.zip
+          sudo ip netns add chrowen-ci
+          sudo ip -n chrowen-ci link set lo up
+          for svc in chrowen-hbbs chrowen-hbbr; do
+            dropin="/run/systemd/system/$svc.service.d"
+            sudo mkdir -p "$dropin"
+            printf '[Service]\nNetworkNamespacePath=/run/netns/chrowen-ci\nIPAddressDeny=any\nIPAddressAllow=localhost\n' |
+              sudo tee "$dropin/ci.conf" >/dev/null
+          done
+          sudo systemctl daemon-reload
+          isolated() { sudo ip netns exec chrowen-ci "$@"; }
+          printf 'YES\n' | isolated script -qec 'bash install.sh --ip 203.0.113.10 --archive server.zip' /dev/null
+          first="$(isolated /opt/chrowen-self-host/install.sh --check | grep '^CHROWEN2|')"
+          test -n "$first"
+          test "$first" = "$(isolated bash install.sh --ip 203.0.113.10 --archive server.zip | grep '^CHROWEN2|')"
+          for svc in chrowen-hbbs chrowen-hbbr; do
+            pid=$(systemctl show "$svc" -p MainPID --value)
+            test "$(sudo ip netns identify "$pid")" = chrowen-ci
+            systemctl is-enabled "$svc"
+          done
+          sudo systemctl stop chrowen-hbbs chrowen-hbbr
