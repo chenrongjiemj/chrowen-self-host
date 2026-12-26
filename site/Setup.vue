@@ -7,7 +7,7 @@ import NativeClients from './NativeClients.vue';
 import {createCommand} from './command.js';
 
 defineOptions({inheritAttrs:false});
-declare const __SETUP_DATA__:{script:string;sha:string;media:string;standalone:boolean;archive:string;video:boolean;clients:{os:'windows'|'android';url:string;sha256:string;size:number}[]};
+declare const __SETUP_DATA__:{version:string;script:string;sha:string;media:string;standalone:boolean;archive:string;video:boolean;clients:{os:'windows'|'android';url:string;sha256:string;size:number}[]};
 const data=__SETUP_DATA__;
 const scriptUrl=data.standalone?'./install.sh':data.media+'install.sh';
 const step=ref(new URLSearchParams(location.search).get('step')==='client'?1:0),ip=ref(''),line=ref(''),copied=ref(''),inline=ref(false),error=ref('');
@@ -75,7 +75,7 @@ async function saveExe(e:Event){
    <div v-if="data.archive" class="package"><a class="action outline" :href="data.archive" download><Download :size="16"/>下载离线部署套件</a><a :href="data.archive+'.sha256'" class="checksum" download>SHA-256 校验文件</a></div>
   </header>
   <div class="columns" :class="{configuring:step===1}">
-   <NativeClients v-if="data.clients.length" :packages="data.clients"/>
+   <NativeClients v-if="data.clients.length" :packages="data.clients" :version="data.version"/>
    <section class="box flow">
     <div class="steps">
      <button v-for="(name,i) in ['安装服务端','配置客户端']" :id="i?'next-client':'next-server'" :key="name" :aria-current="step===i?'step':undefined" @click="go(i)"><b>{{i+1}}</b>{{name}}</button>
@@ -161,7 +161,7 @@ sudo ufw allow 21116/udp</pre>
     <div class="privacy"><LockKeyhole :size="15"/> IP 和配置仅在当前页面处理，不会提交给辰远。</div>
    </aside>
   </div>
-  <div class="credits"><FileCode2 :size="16"/> AGPL-3.0 · 辰远自托管 2.0.0 <a href="https://github.com/chenrongjiemj/chrowen-self-host" rel="noopener noreferrer" target="_blank">查看开源项目 <ArrowUpRight :size="13"/></a> <a href="https://github.com/rustdesk/rustdesk-server" rel="noopener noreferrer" target="_blank">基于 RustDesk Server OSS <ArrowUpRight :size="13"/></a></div>
+  <div class="credits"><FileCode2 :size="16"/> AGPL-3.0 · 辰远自托管 {{data.version}} <a href="https://github.com/chenrongjiemj/chrowen-self-host" rel="noopener noreferrer" target="_blank">查看开源项目 <ArrowUpRight :size="13"/></a> <a href="https://github.com/rustdesk/rustdesk-server" rel="noopener noreferrer" target="_blank">基于 RustDesk Server OSS <ArrowUpRight :size="13"/></a></div>
  </div>
  <dialog ref="modal" :class="{cinema:mode==='video'}" @click.self="modal?.close()" @close="video?.pause();mode=''">
   <div class="sheet">

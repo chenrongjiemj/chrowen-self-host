@@ -1,6 +1,6 @@
-# 辰远自托管 2.0.0 客户端
+# 辰远自托管 2.0.1 客户端
 
-[安装包与对应源码](https://github.com/chenrongjiemj/chrowen-self-host/releases/tag/clients-2.0.0) · [部署向导](https://gptyc.chenr.cn/self-host) · [兼容其他客户端](../client/README.md)
+[安装包与对应源码](https://github.com/chenrongjiemj/chrowen-self-host/releases/tag/clients-2.0.1) · [部署向导](https://gptyc.chenr.cn/self-host) · [兼容其他客户端](../client/README.md)
 
 | 设备 | 作用 | 源码与构建 |
 | --- | --- | --- |
@@ -28,3 +28,7 @@ dart native/shared/profile_test.dart
 
 ![电脑端导入配置](../video/desktop-ready.png)
 ![手机端导入配置](../video/mobile-ready.png)
+
+## 发布前的路径检查
+
+先在 `native` 目录执行 `python3 test_distribution.py`。用 `python3 verify_distribution.py --forbid /path/to/workspace client.zip phone.apk extracted-installer/` 检查三个交付物，可重复传入 `--forbid` 添加构建根目录和用户主目录。工具逐个读取文件并检查常见的绝对路径、Dart 插件注册器与构建目录，不输出命中的原始二进制内容。安装程序须先解包，另需比对安装载荷与便携版的文件哈希。路径检查不代替签名和完整性校验。

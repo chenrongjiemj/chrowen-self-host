@@ -6,6 +6,7 @@ import '../models/platform_model.dart';
 import 'bootstrap.dart';
 import 'profile.dart';
 import 'setup.dart';
+export 'dashboard.dart';
 export 'setup.dart' show SelfHostWordmark, selfHostName, labelFor;
 
 SelfHostProfile? _current() {

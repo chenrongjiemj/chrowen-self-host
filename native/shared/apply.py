@@ -98,7 +98,7 @@ def install(core: Path) -> None:
                    "      if (isWindows && !outgoingOnly)")
         text = cut(text, "    if (!bind.isDisableAccount()) {", "    children.add(_OptionCheckBox(\n      context,\n      'Show monitor")
         text = sub(text, "title: translate('About RustDesk')", "title: selfHostName")
-        text = sub(text, "Text('${translate('Version')}: $version')", "Text('2.0.0  ·  RustDesk OSS $version  ·  AGPL-3.0')")
+        text = sub(text, "Text('${translate('Version')}: $version')", "Text('2.0.1  ·  RustDesk OSS $version  ·  AGPL-3.0')")
         edit(path, text)
 
         path = "mobile/pages/home_page.dart"
@@ -124,7 +124,7 @@ def install(core: Path) -> None:
         text = cut(text, "    _allowAskForNoteAtEndOfConnection =", "    _preventSleepWhileConnected =")
         text = sub(text, "  var _checkUpdateOnStartup = false;\n", "")
         text = sub(text, "  var _allowAskForNoteAtEndOfConnection = false;\n", "")
-        text = sub(text, "Text(translate(\"Version: \") + version)", "Text('$selfHostName 2.0.0')")
+        text = sub(text, "Text(translate(\"Version: \") + version)", "Text('$selfHostName 2.0.1')")
         text = sub(text, "                  child: Text('rustdesk.com',", "                  child: Text('RustDesk OSS $version',")
         for unused in ("scan_page.dart", "../../common/widgets/login.dart", "../widgets/deploy_dialog.dart"):
             text = sub(text, f"import '{unused}';\n", "")
@@ -154,9 +154,138 @@ def install(core: Path) -> None:
         path = "common/widgets/toolbar.dart"
         edit(path, cut(read(path), "  // note\n  if (isDefaultConn && !bind.isDisableAccount())", "  // divider"))
 
-    source = "https://github.com/chenrongjiemj/chrowen-self-host/tree/clients-2.0.0/native"
+    # Both clean 1.5.3 and the previous overlay retain upstream controllers,
+    # autocomplete, session launchers, warnings, service state and peer tabs.
+    path = "desktop/pages/desktop_home_page.dart"
+    text = changes.get(lib / path) or read(path)
+    if "SelfHostDevicePane(" not in text:
+        text = cut(text, "      if (bind.isCustomClient())\n        Align(", "      FutureBuilder<Widget>(", """      Consumer<ServerModel>(builder: (context, model, _) => SelfHostDevicePane(
+        id: model.serverId,
+        password: model.serverPasswd,
+        generating: translate('Generating ...'),
+        outgoingOnly: isOutgoingOnly,
+        passwordDisabledReason: model.approveMode == 'click'
+            ? labelFor('由本机确认连接', 'Approval required')
+            : model.verificationMethod == kUsePermanentPassword
+                ? labelFor('使用固定密码', 'Permanent password') : null,
+        server: const SelfHostServerButton(),
+        refresh: () => bind.mainUpdateTemporaryPassword(),
+        security: bind.isDisableSettings() ? null :
+            () => DesktopSettingPage.switch2page(SettingsTabKey.safety),
+        settings: DesktopSettingPage.tabKeys.isEmpty ? null : DesktopTabPage.onAddSetting,
+        copy: (value) async {
+          await Clipboard.setData(ClipboardData(text: value));
+          showToast(translate("Copied"));
+        },
+      )),
+""")
+        text = cut(text, "  buildIDBoard(BuildContext context) {", "  Widget buildHelpCards(")
+        text = sub(text, "  final RxBool _editHover = false.obs;\n", "")
+        text = cut(text, "            if (isOutgoingOnly)\n              Positioned(", "          ],\n        ),\n      ),\n    );")
+        text = cut(text, "    final textColor = Theme.of(context).textTheme.titleLarge?.color;", "    return ChangeNotifierProvider.value(")
+        text = sub(text, "width: isIncomingOnly ? 280.0 : 230.0,", "width: isIncomingOnly ? 280.0 : (MediaQuery.sizeOf(context).width < 850 ? 245.0 : 284.0),")
+        text = sub(text, "        color: Theme.of(context).colorScheme.background,\n        child: Stack(", "        color: hostCanvas(context),\n        child: Stack(")
+        for unused in ("package:auto_size_text/auto_size_text.dart", "package:flutter_hbb/common/widgets/animated_rotation_widget.dart"):
+            text = sub(text, f"import '{unused}';\n", "")
+        edit(path, text)
+
+    path = "desktop/pages/connection_page.dart"
+    text = read(path)
+    if "SelfHostConnectCard(" not in text:
+        text = IMPORT + text
+        text = cut(text, "            Row(\n              children: [\n                Flexible(child: _buildRemoteIDTextField(context)),",
+                   "            Expanded(child: PeerTabPage()),", """            Padding(
+              padding: const EdgeInsets.fromLTRB(2,14,14,12),
+              child: _buildRemoteIDTextField(context),
+            ),
+""")
+        text = cut(text, "    var w = Container(\n      width: 320 + 20 * 2,", "            Row(\n              children: [\n                Expanded(", """    return SelfHostConnectCard(
+      controller: _idController,
+      desktop: () => onConnect(),
+      transfer: () => onConnect(isFileTransfer: true),
+      field:
+""")
+        text = cut(text, "                          decoration: InputDecoration(\n                              filled: false,", "                          controller: fieldTextEditingController,", """                          decoration: hostIdDecoration(context, focused: _idInputFocused.value),
+""")
+        text = cut(text, "            Padding(\n              padding: const EdgeInsets.only(top: 13.0),", "                  child: Center(\n                    child: StatefulBuilder(", """      more: SizedBox(
+                  height: 34,
+                  width: 34,
+""")
+        text = sub(text, "child: Icon(IconFont.more, size: 14),", "child: Icon(Icons.more_horiz_rounded, size: 24),")
+        text = sub(text, ": Icon(IconFont.more, size: 14),", ": Icon(Icons.more_horiz_rounded, size: 24),")
+        text = sub(text, """              ]),
+            ),
+          ],
+        ),
+      ),
+    );
+    return Container(
+        constraints: const BoxConstraints(maxWidth: 600), child: w);""", """    );""")
+        text = sub(text, "                  ? translate(\"not_ready_status\")\n                  : translate('Ready'),", """                  ? translate("not_ready_status")
+                  : labelFor('本机在线 · 服务器已连接', 'Online · Server connected'),""")
+        edit(path, text)
+
+    path = "mobile/pages/connection_page.dart"
+    text = read(path)
+    if "SelfHostConnectCard(" not in text:
+        text = IMPORT + text
+        text = cut(text, "    final w = SizedBox(\n      height: 84,", "          child: Row(\n            children: <Widget>[", """    final w = SelfHostConnectCard(
+      controller: _idController,
+      desktop: onConnect,
+      transfer: () => connect(context, _idController.id, isFileTransfer: true),
+      server: const SelfHostServerButton(),
+      field: SizedBox(
+""")
+        text = sub(text, "                  padding: const EdgeInsets.only(left: 16, right: 16),", "                  padding: EdgeInsets.zero,")
+        text = cut(text, "                          fontSize: 30,", "                        inputFormatters:", """                          fontSize: 22,
+                        ),
+                        decoration: hostIdDecoration(context),
+""")
+        text = cut(text, "              SizedBox(\n                width: 60,", "    return Align(\n        alignment: Alignment.topCenter,", """            ],
+          ),
+      ),
+    );
+    final child = Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: w);
+""")
+        edit(path, text)
+
+    path = "common/widgets/peer_tab_page.dart"
+    text = read(path)
+    if "hostPeerTabColor(" not in text:
+        text = IMPORT + text
+        text = sub(text, "    return ReorderableListView(", """    return LayoutBuilder(builder: (context, constraints) {
+      final showLabels = constraints.maxWidth >= 320 * MediaQuery.textScalerOf(context).scale(1);
+      return ReorderableListView(""")
+        text = cut(text, "          final color = selected", "          final hover = false.obs;",
+                   "          final color = hostPeerTabColor(context, selected);\n")
+        text = sub(text, "bottom: BorderSide(width: 2, color: color!),", "bottom: BorderSide(width: 2, color: color),")
+        text = sub(text, """                        child: Icon(model.tabIcon(t), color: color)
+                            .paddingSymmetric(horizontal: 4),""", """                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(model.tabIcon(t), color: color, size: 19),
+                          if (showLabels) ...[
+                            const SizedBox(width: 6),
+                            Text(hostPeerTabLabel(t), style: TextStyle(fontSize: 13, color: color,
+                              fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
+                          ],
+                        ]).paddingSymmetric(horizontal: showLabels ? 8 : 4),""")
+        text = sub(text, "        }).toList());\n  }\n\n  Widget _createPeersView()",
+                   "        }).toList());\n    });\n  }\n\n  Widget _createPeersView()")
+        edit(path, text)
+
+    path = "common/widgets/peers_view.dart"
+    text = read(path)
+    if "hostEmptyPeers(" not in text:
+        text = IMPORT + text
+        text = cut(text, "          return Center(\n            child: Column(\n              mainAxisAlignment: MainAxisAlignment.center,\n              children: [\n                Icon(\n                  Icons.sentiment_very_dissatisfied_rounded,",
+                   "        } else {\n          return _buildPeersView(peers);", """          return hostEmptyPeers(context, widget.peerTabIndex.index,
+              translate(_emptyMessages[widget.peers.loadEvent] ?? 'Empty'));
+""")
+        edit(path, text)
+
+    source = "https://github.com/chenrongjiemj/chrowen-self-host/tree/clients-2.0.1/native"
     for path in ("mobile/pages/settings_page.dart", "desktop/pages/desktop_setting_page.dart"):
         text = changes.get(lib / path) or read(path)
+        text = text.replace("2.0.0", "2.0.1")
         text = text.replace("https://rustdesk.com/privacy.html", source)
         text = text.replace("https://rustdesk.com/", source)
         text = text.replace("https://rustdesk.com'", source + "'")
@@ -165,11 +294,13 @@ def install(core: Path) -> None:
         text = text.replace("translate('Website')", "labelFor('项目主页', 'Project home')")
         text = text.replace("Text('rustdesk.com',", "Text('Chrowen Self-Host',")
         text = text.replace("translate('About RustDesk')", "selfHostName")
-        text = text.replace("translate('Slogan_tip')", "'Chrowen Self-Host 2.0.0  ·  RustDesk OSS'")
+        text = text.replace("translate('Slogan_tip')", "'Chrowen Self-Host 2.0.1  ·  RustDesk OSS'")
         text = text.replace("Color(0xFF2c8cff)", "Color(0xFF4361EE)")
         edit(path, text)
     for path, imports in {
         "common.dart": ["dart:math"],
+        "desktop/pages/connection_page.dart": ["package:flutter_hbb/common/widgets/connection_page_title.dart"],
+        "mobile/pages/connection_page.dart": ["package:flutter_hbb/common/widgets/connection_page_title.dart"],
         "common/widgets/toolbar.dart": [
             "package:flutter_hbb/common/widgets/login.dart",
             "package:flutter_hbb/utils/multi_window_manager.dart",
@@ -180,6 +311,12 @@ def install(core: Path) -> None:
         text = changes.get(lib / path) or read(path)
         for unused in imports:
             text = text.replace(f"import '{unused}';\n", "")
+        # Autocomplete synchronizes the editable text during its build. Listen
+        # to the actual peer model so restoring a previous ID cannot dirty a
+        # sibling widget mid-build. Also upgrade early 2.0.1 build directories.
+        if path.endswith("/connection_page.dart"):
+            text = text.replace("SelfHostConnectCard(\n      controller: _idEditingController,",
+                                "SelfHostConnectCard(\n      controller: _idController,")
         if path == "mobile/pages/settings_page.dart":
             text = text.replace("final outgoingOnly = true;", "final outgoingOnly = isAndroid || bind.isOutgoingOnly();")
         edit(path, text)
@@ -202,11 +339,11 @@ def install(core: Path) -> None:
                 text = sub(text, anchor, "    if (!isSelfHostedPeer(id)) return;\n" + anchor)
         edit(path, text)
     destination.mkdir(exist_ok=True)
-    for name in ("profile", "bootstrap", "setup", "integration"):
+    for name in ("profile", "bootstrap", "setup", "integration", "dashboard"):
         copyfile(SOURCE / f"{name}.dart", destination / f"{name}.dart")
     for path, content in changes.items():
         path.write_text(content, encoding="utf-8")
-    print(f"Chrowen Self-Host 2.0.0 - {len(changes)} upstream sources patched, 4 Flutter files installed")
+    print(f"Chrowen Self-Host 2.0.1 - {len(changes)} upstream sources patched, 5 Flutter files installed")
 
 
 if __name__ == "__main__":

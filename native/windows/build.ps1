@@ -45,16 +45,35 @@ foreach ($name in $bridge.Keys) {
 Invoke-Checked python @('-B', "$PSScriptRoot/apply.py", $root)
 Invoke-Checked python @('-B', "$PSScriptRoot/../shared/apply.py", $root)
 $lockFlag = if ($Offline) { '--frozen' } else { '--locked' }
+$pathsScript = "$PSScriptRoot/portable_paths.py"
+$cargoPaths = @('-B', $pathsScript, 'cargo', $root)
+if ($Offline) { $cargoPaths += '--offline' }
+$cargoHome = if ($env:CARGO_HOME) { (Resolve-Path -LiteralPath $env:CARGO_HOME).Path } else { "$HOME\.cargo" }
+$sysroot = (& rustc --print sysroot).Trim()
+if (!$sysroot -or $LASTEXITCODE) { throw 'Unable to locate rustc sysroot' }
+# CARGO_ENCODED_RUSTFLAGS supersedes .cargo/config.toml, including the static CRT flag.
+$env:CARGO_ENCODED_RUSTFLAGS = @(
+    '-Ctarget-feature=+crt-static'
+    "--remap-path-prefix=$root=client"
+    "--remap-path-prefix=$cargoHome=cargo"
+    "--remap-path-prefix=$sysroot=rust"
+    "--remap-path-prefix=$HOME=user"
+    '-Clink-arg=/PDBALTPATH:%_PDB%'
+) -join [char]31
+$env:CARGO_PROFILE_RELEASE_LTO = 'thin'
+$env:CARGO_PROFILE_RELEASE_CODEGEN_UNITS = '8'
 Push-Location -LiteralPath $root
 try {
-    Invoke-Checked cargo @('build', $lockFlag, '--release', '--lib', '--features', 'flutter')
+    Invoke-Checked python $cargoPaths
+    Invoke-Checked cargo @('--config', 'paths=[".chrowen-kcp",".chrowen-opus"]', 'build', $lockFlag, '--release', '--lib', '--features', 'flutter')
     Set-Location -LiteralPath "$root/libs/virtual_display/dylib"
     Invoke-Checked cargo @('build', $lockFlag, '--release')
     Set-Location -LiteralPath "$root/flutter"
     $pubArgs = @('--no-version-check', 'pub', 'get', '--enforce-lockfile')
     if ($Offline) { $pubArgs += '--offline' }
     Invoke-Checked flutter $pubArgs
-    Invoke-Checked flutter @('--no-version-check', 'build', 'windows', '--release', '--no-pub', '--build-name=2.0.0', '--build-number=1')
+    Invoke-Checked python @('-B', $pathsScript, 'flutter', $root)
+    Invoke-Checked flutter @('--no-version-check', 'build', 'windows', '--release', '--no-pub', '--build-name=2.0.1', '--build-number=2')
 } finally {
     Pop-Location
 }

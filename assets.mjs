@@ -4,6 +4,8 @@ import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 
 const base=fileURLToPath(new URL('.',import.meta.url));
+export const {version}=JSON.parse(readFileSync(resolve(base,'package.json'),'utf8'));
+if(!/^\d+\.\d+\.\d+$/.test(version))throw new Error('Invalid kit version');
 export default function setupAssets(standalone=false){
   const file=resolve(base,'install.sh');
   const script=existsSync(file)?readFileSync(file,'utf8').replaceAll('\r\n','\n').trimEnd()+'\n':'';
@@ -14,14 +16,14 @@ export default function setupAssets(standalone=false){
     if(existsSync(path))assets.set(name,readFileSync(path));
   }
   const prefix=standalone?'media/':'media/self-host/';
-  const bundle='chrowen-self-host-2.0.0.zip';
+  const bundle='chrowen-self-host-'+version+'.zip';
   const downloads=[bundle,bundle+'.sha256'];
-  const upstream='https://github.com/chenrongjiemj/chrowen-self-host/releases/download/clients-2.0.0/';
+  const upstream='https://github.com/chenrongjiemj/chrowen-self-host/releases/download/clients-'+version+'/';
   const mirror=standalone?'':process.env.CHROWEN_CLIENT_MIRROR;
   const seen=new Set();
   const clients=JSON.parse(readFileSync(resolve(base,'native/packages.json'),'utf8')).map(({os,name,sha256,size})=>{
     const extension=name.split('.').at(-1);
-    if(!['windows','android'].includes(os)||seen.has(extension)||!/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/.test(name)
+    if(!name.includes('-'+version+'-')||!['windows','android'].includes(os)||seen.has(extension)||!/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/.test(name)
       ||!(os==='windows'?['zip','exe']:['apk']).includes(extension)||!Number.isSafeInteger(size)||size<1||!/^[a-f0-9]{64}$/.test(sha256))throw new Error('Invalid client package');
     seen.add(extension);
     if(mirror){
@@ -31,9 +33,10 @@ export default function setupAssets(standalone=false){
     }
     return {os,sha256,size,url:(mirror?'/media/self-host/clients/':upstream)+name};
   });
+  if(seen.size!==3)throw new Error('Expected Windows EXE, portable ZIP and Android APK');
   return {
     name:'chrowen-setup-assets',
-    config:()=>({define:{__SETUP_DATA__:JSON.stringify({script,sha,standalone,clients,
+    config:()=>({define:{__SETUP_DATA__:JSON.stringify({script,sha,standalone,clients,version,
       media:standalone?'./media/':'/media/self-host/',video:assets.has('setup.mp4'),
       archive:standalone?'':'/media/self-host/clients/'+bundle})}}),
     configureServer(server){

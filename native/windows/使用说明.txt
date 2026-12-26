@@ -1,4 +1,4 @@
-辰远自托管 2.0.0 · Windows x64
+辰远自托管 2.0.1 · Windows x64
 Chrowen Self-Host
 
 首次连接
@@ -19,5 +19,5 @@ Chrowen Self-Host
 辰远自托管基于 RustDesk OSS 1.5.3。辰远提供自托管配置、独立应用标识及用户界面。保留 RustDesk 原作者和各依赖的权利与署名。
 适用 GNU Affero General Public License v3，详见 LICENSE.txt。Flutter 依赖许可见 data/flutter_assets/NOTICES.Z。
 对应源码、构建脚本与上游固定提交
-https://github.com/chenrongjiemj/chrowen-self-host/tree/clients-2.0.0/native
+https://github.com/chenrongjiemj/chrowen-self-host/tree/clients-2.0.1/native
 https://github.com/rustdesk/rustdesk/tree/95cca3f661f635b3cc85c04935fe8d96d8f432ef

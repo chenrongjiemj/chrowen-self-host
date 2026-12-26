@@ -1,6 +1,6 @@
 {
   "name": "chrowen-self-host",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "辰远自托管 · Linux server installer and local RustDesk OSS setup wizard",
   "type": "module",

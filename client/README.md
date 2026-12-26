@@ -1,6 +1,6 @@
 # 辰远自托管 2.0 客户端
 
-在 [客户端发布页](https://github.com/chenrongjiemj/chrowen-self-host/releases/tag/clients-2.0.0) 下载安装包。Windows x64 解压整个文件夹并打开 ChrowenSelfHost.exe。Android ARM64 安装 APK，仅作为控制端。两端均在首页粘贴服务器输出的配置行，核对服务器 IP、公钥并保存。手机还可以在「扫码导入」里扫描部署向导生成的二维码。切换前结束当前会话，使用服务器按钮导入另一份配置。
+在 [客户端发布页](https://github.com/chenrongjiemj/chrowen-self-host/releases/tag/clients-2.0.1) 下载安装包。Windows x64 解压整个文件夹并打开 ChrowenSelfHost.exe。Android ARM64 安装 APK，仅作为控制端。两端均在首页粘贴服务器输出的配置行，核对服务器 IP、公钥并保存。手机还可以在「扫码导入」里扫描部署向导生成的二维码。切换前结束当前会话，使用服务器按钮导入另一份配置。
 
 设备 ID 用于寻址。请在目标电脑上同意本次连接或输入它的访问密码。
 

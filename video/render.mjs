@@ -175,7 +175,7 @@ export async function createStage({ shots, scenes, command, line }) {
   function instructions(name,t) {
     const data={
       prepare:[['系统版本','Ubuntu 22.04 / 24.04 或 Debian 12'],['服务器','公网 IPv4 和 root 或 sudo 权限'],['安装前','阻止公网访问 TCP 21118、21119']],
-      connect:[['01','确认两端状态都为“就绪”'],['02','在控制端输入对方的设备 ID'],['03','点“连接”，等待对方授权']],
+      connect:[['01','确认两端状态都为“就绪”'],['02','在控制端输入对方的设备 ID'],['03','点“远程桌面”，等待对方授权']],
       permission:[['有人在场','被控端核对连接者，再选择接受'],['密码访问','使用被控端提供的设备访问密码'],['结束协助','任一端均可主动断开连接']],
     }[name]
     const x=600, y=191, w=899

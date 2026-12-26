@@ -5,6 +5,7 @@ No files from the account client or a local signing configuration are used.
 import argparse
 import hashlib
 import io
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -146,7 +147,7 @@ def brand_resources(res):
 
 
 def configure_build(flutter):
-    edit(flutter / "pubspec.yaml", (r"version: 1\.5\.3\+71", "version: 2.0.0+200000"))
+    edit(flutter / "pubspec.yaml", (r"version: 1\.5\.3\+71", "version: 2.0.1+200001"))
     lock = HERE / "flutter.pubspec.lock"
     if lock.exists():
         write(flutter / "pubspec.lock", lock.read_bytes())
@@ -169,7 +170,36 @@ org.gradle.daemon=false
 """)
 
 
+def map_registrant(flutter):
+    """Run after pub get, before flutter build --no-pub.
+
+    Flutter 3.24 embeds the Dart plugin registrant URI in the AOT snapshot.
+    A package alias lets Flutter generate a portable package: URI while the
+    Dart compiler still reads the same generated registration code.
+    """
+    package_file = flutter.resolve() / ".dart_tool" / "package_config.json"
+    config = json.loads(package_file.read_text(encoding="utf-8"))
+    if config["configVersion"] != 2 or not any(
+        p["name"] == "flutter_hbb" and p["rootUri"] == "../" for p in config["packages"]
+    ):
+        raise ValueError("Expected the Flutter client's own pub package_config.json")
+    alias = {"name": "chrowen_generated", "rootUri": "flutter_build/",
+             "packageUri": "./", "languageVersion": "3.5"}
+    existing = [p for p in config["packages"] if p["name"] == alias["name"]]
+    if existing == [alias]:
+        return
+    if existing:
+        raise ValueError("The plugin registrant package alias is already taken")
+    config["packages"].append(alias)
+    write(package_file, json.dumps(config, ensure_ascii=False, indent=2) + "\n")
+
+
 def main():
+    if sys.argv[1:2] == ["--map-registrant"]:
+        parser = argparse.ArgumentParser(description=map_registrant.__doc__)
+        parser.add_argument("flutter", type=Path)
+        map_registrant(parser.parse_args(sys.argv[2:]).flutter)
+        return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("upstream", type=Path)
     parser.add_argument("cache", type=Path)

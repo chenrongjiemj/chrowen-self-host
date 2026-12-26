@@ -6,11 +6,11 @@ import {createHash} from 'node:crypto';
 import {copyFileSync,lstatSync,readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
-import setupAssets from './assets.mjs';
+import setupAssets,{version} from './assets.mjs';
 
 const root=fileURLToPath(new URL('.',import.meta.url));
 const target=resolve(root,'dist');
-const archive='chrowen-self-host-2.0.0.zip';
+const archive='chrowen-self-host-'+version+'.zip';
 await build({
   root,configFile:false,publicDir:false,envFile:false,
   define:{'process.env.NODE_ENV':'"production"' },
@@ -32,7 +32,7 @@ const sources=[
   'site/command.js','site/command.d.ts','site/base.css','site/tokens.css',
   'tests/installer.test.mjs','tests/command.test.mjs',
   'video/desktop-ready.png','video/mobile-ready.png','video/dub.py','video/build.mjs','video/render.mjs','video/scenes.json',
-  'media/setup.mp4','media/setup.vtt','media/poster.webp','.github/workflows/check.yml'
+  'media/dashboard.png','media/dashboard-mobile.png','media/setup.mp4','media/setup.vtt','media/poster.webp','.github/workflows/check.yml'
 ];
 if(existsSync(resolve(root,'video/README.md')))sources.push('video/README.md');
 const files={};

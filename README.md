@@ -2,13 +2,27 @@
 
 一台 Linux 服务器，两台装有辰远自托管的设备。用浏览器生成安装命令，再将同一份服务器配置导入电脑和手机。无需辰远账号、域名、Docker 或独立管理后台。
 
-[在线部署](https://gptyc.chenr.cn/self-host) · [自托管客户端下载](https://github.com/chenrongjiemj/chrowen-self-host/releases/tag/clients-2.0.0) · [查看 79 秒视频](media/setup.mp4) · [配置客户端](client/README.md) · [安全与维护](SECURITY.md) · [开源许可](LICENSE)
+[在线部署](https://gptyc.chenr.cn/self-host) · [自托管客户端下载](https://github.com/chenrongjiemj/chrowen-self-host/releases/tag/clients-2.0.1) · [查看 79 秒视频](media/setup.mp4) · [配置客户端](client/README.md) · [安全与维护](SECURITY.md) · [开源许可](LICENSE)
 
-![辰远自托管安装教程封面](media/poster.webp)
+<p align="center">
+  <img width="75%" src="media/dashboard.png" alt="Windows 连接首页，含本机 ID、临时访问密码和远程连接入口">
+  <img width="22%" src="media/dashboard-mobile.png" alt="Android 连接首页，含远程桌面、文件传输和最近连接">
+</p>
+
+## 下载自托管客户端
+
+| 平台 | 获取 2.0.1 | 安装与升级 |
+| --- | --- | --- |
+| Windows x64 | [安装版 EXE](https://github.com/chenrongjiemj/chrowen-self-host/releases/download/clients-2.0.1/ChrowenSelfHost-Windows-2.0.1-x64-Setup.exe) · [便携版 ZIP](https://github.com/chenrongjiemj/chrowen-self-host/releases/download/clients-2.0.1/ChrowenSelfHost-Windows-2.0.1-x64.zip) | 先从托盘退出旧版。安装版装在当前用户目录，便携版请完整解压到新目录。 |
+| Android ARM64 | [手机 APK](https://github.com/chenrongjiemj/chrowen-self-host/releases/download/clients-2.0.1/Chrowen-SelfHost-2.0.1-android-arm64.apk) | 也可以在电脑上打开[下载区](https://gptyc.chenr.cn/self-host)，用手机扫描 APK 下载码。2.0.0 自托管版可覆盖安装。 |
+
+[校验值](https://github.com/chenrongjiemj/chrowen-self-host/releases/download/clients-2.0.1/SHA256SUMS) · [对应源码与上游依赖](https://github.com/chenrongjiemj/chrowen-self-host/releases/download/clients-2.0.1/ChrowenSelfHost-2.0.1-source.zip)
+
+Windows 为未签名测试版，Android 使用自托管专用测试签名。升级客户端无需重装服务器。首次部署请继续阅读下一节。
 
 ## 开始使用
 
-已下载 **chrowen-self-host-2.0.0.zip** 的用户，请完整解压，双击根目录的 **index.html**。IP、配置行和二维码均在浏览器本地处理。向导不需要联网，服务器安装依赖和下载上游程序通常需要联网。直接从 Git 克隆的用户可按下文从源码构建，也可以用命令行安装。
+已下载 **chrowen-self-host-2.0.1.zip** 的用户，请完整解压，双击根目录的 **index.html**。IP、配置行和二维码均在浏览器本地处理。向导不需要联网，服务器安装依赖和下载上游程序通常需要联网。直接从 Git 克隆的用户可按下文从源码构建，也可以用命令行安装。
 
 1. 准备全新、使用 systemd 的 Ubuntu 22.04 / 24.04 或 Debian 12（x64、ARM64），使用 root 或有 sudo 权限的用户。准备 SSH 交互终端。
 2. 按下表检查云安全组和主机防火墙。填写两端都能访问的服务器 IPv4，复制整段命令，在服务器终端粘贴并回车。确认提示中的端口和路径正确，输入大写 YES。
@@ -16,7 +30,14 @@
 4. 在两端打开辰远自托管，粘贴整行配置，核对地址和公钥，点「保存并继续」。Android 也可扫描向导「配置客户端」生成的二维码。其他平台请参阅[兼容客户端](client/README.md)。
 5. 两端就绪后输入对方的设备 ID。由对方确认，或输入设备访问密码。测试完毕后断开连接。建议再从另一个网络连接一次，检查公网规则。
 
-部署套件包含安装器、配置工具和教程。Windows x64 便携版和 Android ARM64 控制端使用独立的安装包，构建步骤见[客户端源码](https://github.com/chenrongjiemj/chrowen-self-host/tree/clients-2.0.0/native)。RustDesk Server OSS 1.1.16 负责注册、直连协商与中继，独立于辰远账号版。不会同步账号设备列表、历史记录或管理后台。账号版安装包不会因填入服务器 IP 自动变更连接地址。
+部署套件包含安装器、配置工具和教程。Windows x64 客户端和 Android ARM64 控制端使用独立的安装包，构建步骤见[客户端源码](https://github.com/chenrongjiemj/chrowen-self-host/tree/clients-2.0.1/native)。RustDesk Server OSS 1.1.16 负责注册、直连协商与中继，独立于辰远账号版。不会同步账号设备列表、历史记录或管理后台。账号版安装包不会因填入服务器 IP 自动变更连接地址。
+
+## 日常连接
+
+- **远程协助**　被控电脑打开客户端并保持服务就绪。将设备 ID 告知协助人，连接时确认请求，或按需点击眼睛查看临时访问密码。协助结束后，断开会话并刷新临时密码。
+- **传文件**　在同一处输入对方 ID，选「文件传输」。仅在对方授权的范围内访问文件，优先用小文件验证两个方向。
+- **再次访问**　在「最近连接」找到常用电脑并添加收藏。记录留在当前设备，换服务器前请清理旧服务器的访问记录及记住的密码。
+- **手机连接**　手机安装 APK 后导入同一服务器的配置，输入目标电脑 ID，选择远程桌面或文件传输。下载码只用于安装，配置码只用于设置服务器。
 
 ## 入站规则
 

@@ -1,4 +1,4 @@
-# 辰远自托管 2.0.0 · Windows x64
+# 辰远自托管 2.0.1 · Windows x64
 
 支持 Windows 10 / 11 x64。便携版与安装版使用同一个 ChrowenSelfHost.exe 和同一份 Flutter、Rust 原生库。EXE 采用 NSIS 当前用户安装，包含开始菜单、桌面快捷方式和卸载入口。无需创建 Windows 服务。卸载仅移除本版本安装清单中的文件，保留用户配置。
 
@@ -31,7 +31,8 @@ $env:VCPKG_ROOT = Join-Path $w 'vcpkg'
 git clone --no-checkout https://github.com/microsoft/vcpkg.git $env:VCPKG_ROOT
 git -C $env:VCPKG_ROOT checkout --detach 9e593bb18ea69cc5095e012465dcd675a822ed0d
 & "$env:VCPKG_ROOT\bootstrap-vcpkg.bat" -disableMetrics
-& "$env:VCPKG_ROOT\vcpkg.exe" install --classic aom libvpx libyuv opus libjpeg-turbo --triplet=x64-windows-static "--overlay-ports=$core\res\vcpkg"
+& "$env:VCPKG_ROOT\vcpkg.exe" install --classic opus --no-binarycaching --triplet=x64-windows-static "--overlay-ports=$core\res\vcpkg"
+& "$env:VCPKG_ROOT\vcpkg.exe" install --classic aom libvpx libyuv libjpeg-turbo --triplet=x64-windows-static "--overlay-ports=$core\res\vcpkg"
 ~~~
 
 使用固定 Flutter 3.24.5 SDK（dec2ee5c1f98f8e84a7d5380c05eb8a3d0a81668）。先预取标准 Windows 组件，再应用 RustDesk 的 Flutter 补丁和引擎。上游引擎链接使用浮动标签，必须校验 SHA-256。遇到摘要变化时应从可信归档取得匹配的旧版本。
@@ -50,6 +51,12 @@ Expand-Archive -LiteralPath $engine -DestinationPath "$flutter\bin\cache\artifac
 ~~~
 
 只需要 ZIP 时省略 -MakeNsis。本机已经缓存完整 Cargo、Flutter 和 Pub 依赖时可加 -Offline。build.ps1 会修改传入的源码副本，第二次完整重建应传入新的干净副本。该脚本检查上游 Cargo.lock、flutter/pubspec.lock 和桥接输入，应用 Windows 和共享 Flutter 两层补丁，构建 software codec 的 flutter 特性及虚拟显示辅助库，再调用 package.py 校验并封装。实际输出受工具链、路径、编译时间戳等影响，SHA-256 用于核对一次发布的文件。
+
+### 构建路径
+
+Rust 构建使用相对的诊断路径和 PDB 文件名，采用 ThinLTO 和 8 个代码生成单元。portable_paths.py 在构建副本中处理 KCP 和 GPU 插件的源码标识，为 Flutter 自动生成的插件注册文件分配 package URI，并把光标插件中指向上游开发者桌面图片的示例调用改为使用系统箭头。构建保留断言和插件注册逻辑，不修改共享依赖缓存或编译好的可执行文件。打包时扫描构建目录和用户目录，发现匹配的本机路径即停止。
+
+Opus 硬化检查也会记录源码文件名。请保留 vcpkg 的 buildtrees/opus 目录。脚本使用固定版本 Opus 1.5.2 的构建清单和 config.h，在副本中为诊断消息指定相对文件名，使用 MSVC 重新编译 149 个 C 文件。若只还原了二进制缓存，请在新的 vcpkg 工作目录中按上述命令从源码安装 Opus。
 
 ## 桥接生成与许可
 

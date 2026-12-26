@@ -1,4 +1,4 @@
-# 辰远自托管 2.0.0 · Android ARM64
+# 辰远自托管 2.0.1 · Android ARM64
 
 独立 Android 主控端，应用 ID 为 `cn.chenr.chrowen.selfhost`，Android 6.0 及以上，ARM64。账号版与自托管版可以共存，设置、密钥和更新通道互不共享。安装后先导入自建服务器的连接配置，核对 IP 和服务器公钥后保存。相机仅用于扫码，可以改用粘贴。连接时仍需要被控电脑授权。手机不提供被控、开机自启、录屏服务或无障碍服务。
 
@@ -12,7 +12,7 @@
 - [官方 ARM64 发布包](https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-aarch64-signed.apk) 仅用于提取未修改的 `librustdesk.so` 和 `libc++_shared.so`。可对照[原生构建流程](https://github.com/rustdesk/rustdesk/tree/95cca3f661f635b3cc85c04935fe8d96d8f432ef/.github/workflows)和 [hbb_common](https://github.com/rustdesk/hbb_common/tree/fae47e024dd83cef6aaecde0aa7d11731df11649)。本目录的默认流程不编译 Rust。
 - [rustls-platform-verifier-android 0.1.1](https://static.crates.io/crates/rustls-platform-verifier-android/rustls-platform-verifier-android-0.1.1.crate) 提供接入 Android 证书校验的 Maven 依赖。`prepare.py` 校验两个下载文件及桥接文件的 SHA-256，不匹配时停止。
 - 原生核心保留上游内置默认值。`../shared/bootstrap.dart` 在 Android `mainInit` 探测前设置私有目录并写入与回读自建配置。没有有效配置时，信令和中继分别指向 `127.0.0.1:21116` 与 `127.0.0.1:21117`，初始化失败时拦截进入会话。原生启动入口 `Java_ffi_FFI_onAppStart` 只初始化 Android 存储和 TLS。上游账号、升级和深链接入口未接入本版本。
-- 客户端改动按上游 AGPL-3.0 发布。对应源码见[客户端目录](https://github.com/chenrongjiemj/chrowen-self-host/tree/clients-2.0.0/native)。重新分发时请提供与分发包匹配的完整对应源码、构建脚本和许可。
+- 客户端改动按上游 AGPL-3.0 发布。对应源码见[客户端目录](https://github.com/chenrongjiemj/chrowen-self-host/tree/clients-2.0.1/native)。重新分发时请提供与分发包匹配的完整对应源码、构建脚本和许可。
 
 ## 从独立目录构建
 
@@ -44,9 +44,11 @@ keytool -genkeypair -keystore "$CHROWEN_OSS_KEYSTORE" -storetype PKCS12 \
 read -rsp '本地签名密码 ' CHROWEN_OSS_PASSWORD
 echo
 export CHROWEN_OSS_PASSWORD
+map_helper="$PWD/native/android/prepare.py"
 (
   cd "$work/core/flutter"
   flutter pub get --enforce-lockfile
+  python3 "$map_helper" --map-registrant .
   flutter build apk --release --no-pub --target-platform android-arm64 --split-per-abi
 )
 unset CHROWEN_OSS_PASSWORD
@@ -55,7 +57,9 @@ python3 native/android/verify.py "$apk" "$work/cache"
 echo "$apk"
 ```
 
-Android 校验脚本检查包名、版本、标签、权限、禁用组件、原生库原文、签名和 16 KB ZIP 对齐。不同签名和构建环境下 APK 散列会不同。静态检查不能替代设备验收。真机至少验证首次离线启动、扫码与粘贴、换网重连、横竖屏切换、传输文件、被控端拒绝授权以及重启后配置保留。
+`--map-registrant` 为 Flutter 自动生成的插件注册文件添加 `package:` 地址，避免将本地目录写入 AOT。每次执行 `flutter pub get` 后都要重新映射，随后使用 `--no-pub`。如果切换已有工程，建议在获取依赖前先执行 `flutter clean`，以免复用旧的编译结果。
+
+Android 校验脚本检查包名、版本（ARM64 版本码 202001）、标签、权限、禁用组件、原生库原文、插件注册地址、本地路径、签名和 16 KB ZIP 对齐。不同签名和构建环境下 APK 散列会不同。静态检查不能替代设备验收。真机至少验证首次离线启动、扫码与粘贴、换网重连、横竖屏切换、传输文件、被控端拒绝授权以及重启后配置保留。
 
 ## 可选 · 单独重建桥接文件
 

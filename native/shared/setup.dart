@@ -185,7 +185,7 @@ class _SelfHostSetupState extends State<SelfHostSetup> {
                                                     BorderRadius.circular(6)),
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 8, vertical: 4),
-                                            child: Text('2.0.0',
+                                            child: Text('2.0.1',
                                                 style: TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.bold,
@@ -222,9 +222,13 @@ class _SelfHostSetupState extends State<SelfHostSetup> {
                                             style:
                                                 helper.copyWith(color: blue)),
                                       Text(
-                                          labelFor(
-                                              '粘贴安装完成后输出的 CHROWEN2 配置行，或使用部署向导生成的客户端配置。',
-                                              'Paste the CHROWEN2 line printed by your server installer or the configuration from the setup wizard.'),
+                                          widget.scan != null
+                                              ? labelFor(
+                                                  '扫描部署向导的二维码，或粘贴服务器安装完成后显示的 CHROWEN2 配置行。',
+                                                  'Scan the setup QR code or paste the CHROWEN2 line from your server.')
+                                              : labelFor(
+                                                  '复制服务器安装完成后显示的整行 CHROWEN2 配置，点击下方「粘贴配置」。',
+                                                  'Copy the full CHROWEN2 line from your server, then click Paste below.'),
                                           style: helper),
                                       const SizedBox(height: 18),
                                       TextField(

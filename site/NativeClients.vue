@@ -1,16 +1,23 @@
 <script setup lang="ts">
 import {computed,ref} from 'vue';
-import {ArrowUpRight,Download,Monitor,Smartphone} from 'lucide-vue-next';
-const props=defineProps<{packages: {os:'windows'|'android';url:string;size:number;sha256:string}[]}>();
+import {QrcodeSvg} from 'qrcode.vue';
+import {ArrowUpRight,Download,Monitor,QrCode,Smartphone} from 'lucide-vue-next';
+const props=defineProps<{version:string;packages: {os:'windows'|'android';url:string;size:number;sha256:string}[]}>();
 const desktop=computed(()=>props.packages.filter(p=>p.os==='windows'));
 const selected=ref(0);
 const shown=computed(()=>props.packages.filter(p=>p.os!=='windows'||p===desktop.value[selected.value]));
-const source='https://github.com/chenrongjiemj/chrowen-self-host/tree/clients-2.0.0/native';
+const source=computed(()=>'https://github.com/chenrongjiemj/chrowen-self-host/tree/clients-'+props.version+'/native');
 const label={
   windows:{icon:Monitor,name:'Windows',type:'x64 · 便携 ZIP'},
   android:{icon:Smartphone,name:'Android',type:'ARM64 · APK'}
 };
 const expanded=ref(false);
+const apkLink=computed(()=>{
+  const apk=props.packages.find(p=>p.os==='android');
+  if(!apk)return '';
+  const url=new URL(apk.url,window.location.href);
+  return url.protocol==='https:'?url.href:'';
+});
 </script>
 <template>
 <section class="native-clients">
@@ -19,7 +26,7 @@ const expanded=ref(false);
      <rect x="22" y="29" width="36" height="29" rx="9" stroke="#6652E8"/>
      <rect x="6" y="8" width="37" height="32" rx="9" stroke="#4361EE"/>
    </svg>
-   <h2>辰远自托管</h2><span>2.0.0 测试版</span>
+   <h2>辰远自托管</h2><span>{{version}} 测试版</span>
   </div>
   <label v-if="desktop.length>1">Windows 版本
     <select v-model="selected">
@@ -34,6 +41,13 @@ const expanded=ref(false);
    </a>
   </div>
   <p>{{desktop[selected]?.url.endsWith('.exe')?'安装在当前 Windows 用户下。':'ZIP 请完整解压后打开 ChrowenSelfHost.exe。'}}Android 用于操控电脑。两端无需登录辰远账号。</p>
+  <details v-if="apkLink" class="phone-install">
+    <summary><QrCode :size="16" aria-hidden="true"/>手机扫码下载 APK</summary>
+    <div class="phone-link">
+      <QrcodeSvg :value="apkLink" :size="176" :margin="4" level="M" role="img" aria-label="Android 安装包下载二维码"/>
+      <p>用手机相机扫码下载。安装后，在「配置客户端」扫描服务器配置码。</p>
+    </div>
+  </details>
   <div class="actions">
     <button type="button" :aria-expanded="expanded" @click="expanded=!expanded">{{expanded?'收起校验信息':'签名与 SHA-256'}}</button>
     <a :href="source" target="_blank" rel="noreferrer">客户端源码 <ArrowUpRight :size="14"/></a>
@@ -61,6 +75,15 @@ select{background-color:var(--surface);color:var(--ink);font:inherit;border:1px 
 .actions{margin-top:12px;justify-content:space-between;flex-wrap:wrap}
 .actions button,.actions a{color:var(--accent-text);font-size:13px;gap:4px;font-weight:600}
 .actions :is(button,a):hover{text-decoration:underline;text-underline-offset:3px}
+.phone-install{margin:11px 0;font-size:13px;border-block:1px solid var(--line)}
+.phone-install summary{display:flex;align-items:center;gap:7px;cursor:pointer;padding:10px 0;color:var(--accent-text);font-weight:600;list-style:none}
+.phone-install summary::-webkit-details-marker{display:none}
+.phone-install summary::after{content:"+";margin-left:auto;font-size:16px}
+.phone-install[open] summary::after{content:"−"}
+.phone-link{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:12px}
+.phone-link svg{background:white;border-radius:8px}
+.phone-link p{flex:1 1 105px}
+@media(max-width:650px){.phone-install{display:none}}
 .hashes{border-top:1px solid var(--line);margin-top:12px}
 .hashes code{display:block;color:var(--ink);font:12px/1.7 var(--font-mono);user-select:all}
 @media(max-width:390px){.native-clients{padding:14px}.identity{gap:6px}.identity h2{font-size:16px}}
