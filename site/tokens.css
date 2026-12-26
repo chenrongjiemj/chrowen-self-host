@@ -1,0 +1,33 @@
+/* Shared semantic palette. Scope is inherited; components never choose a theme. */
+:root {
+  --accent:#4361EE; --accent-hover:#3451D1; --soft:#EEF2FF;
+  --ink:#15203B; --sub:#5D6881; --faint:#7A8499;
+  --canvas:#F6F8FC; --surface:#FFFFFF; --line:#E2E8F0;
+  --ok:#16A34A; --warn:#B45309; --danger:#DC2626;
+  --accent-text:#3451D1; --on-accent:#FFFFFF; --ok-text:#166534;
+  --text:var(--ink); --muted:var(--sub); --bg:var(--canvas);
+  --text-secondary:var(--sub); --text-muted:var(--sub);
+  --r-control:8px; --r-small:6px; --r-card:12px; --r-dialog:14px;
+  --shadow-float:0 8px 24px rgba(21,32,59,.10);
+  --font-ui:Inter,"Segoe UI","Microsoft YaHei UI",sans-serif;
+  --font-mono:Consolas,"SFMono-Regular",monospace;
+  color-scheme:light;
+}
+:root[data-theme="dark"], [data-tone="dark"] {
+  --accent:#7B93FF; --accent-hover:#93A7FF; --soft:#1E294A;
+  --ink:#EEF1F8; --sub:#A6B0C5; --faint:#7D889E;
+  --canvas:#0F1526; --surface:#181F33; --line:#2A3350;
+  --ok:#3CCB7A; --warn:#F0A94B; --danger:#F2696C;
+  --accent-text:#93A7FF; --on-accent:#15203B; --ok-text:#3CCB7A;
+  color-scheme:dark;
+}
+@media(prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    --accent:#7B93FF; --accent-hover:#93A7FF; --soft:#1E294A;
+    --ink:#EEF1F8; --sub:#A6B0C5; --faint:#7D889E;
+    --canvas:#0F1526; --surface:#181F33; --line:#2A3350;
+    --ok:#3CCB7A; --warn:#F0A94B; --danger:#F2696C;
+    --accent-text:#93A7FF; --on-accent:#15203B; --ok-text:#3CCB7A;
+    color-scheme:dark;
+  }
+}

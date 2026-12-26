@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.zip
+*.tgz
+__pycache__/
+.env*
+*.log
+*.pem
+*.key
+
+.local/
+/setup.js
+/setup.css
+/index.html
+/mark.svg

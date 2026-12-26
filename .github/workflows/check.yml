@@ -1,0 +1,21 @@
+name: Check setup kit
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: bash -n install.sh && bash install.sh --ip 203.0.113.10 --dry-run
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: cd dist && sha256sum -c *.sha256 && unzip -t *.zip
